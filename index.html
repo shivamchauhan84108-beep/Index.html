@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ultra Pro Game</title>
+
+<style>
+body {
+  margin: 0;
+  font-family: Arial;
+  background: black;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  color: #0ff;
+}
+
+.container {
+  width: 90%;
+  max-width: 400px;
+  padding: 20px;
+  border-radius: 20px;
+  text-align: center;
+  background: #111;
+  box-shadow: 0 0 20px #0ff, 0 0 40px #0ff;
+}
+
+h1 {
+  text-shadow: 0 0 10px #0ff;
+}
+
+.stats {
+  display: flex;
+  justify-content: space-between;
+  margin: 10px 0;
+}
+
+input {
+  width: 100%;
+  padding: 15px;
+  margin: 10px 0;
+  border-radius: 10px;
+  border: none;
+  font-size: 18px;
+}
+
+button {
+  width: 100%;
+  padding: 15px;
+  margin: 5px 0;
+  border: none;
+  border-radius: 10px;
+  background: #0ff;
+  color: black;
+  font-weight: bold;
+  cursor: pointer;
+  box-shadow: 0 0 10px #0ff;
+}
+
+button:hover {
+  box-shadow: 0 0 20px #0ff;
+}
+
+#result {
+  margin-top: 10px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+  <h1>🎮 Neon Guess Game</h1>
+
+  <div class="stats">
+    <div>❤️ <span id="lives">5</span></div>
+    <div>🏆 <span id="score">0</span></div>
+  </div>
+
+  <div>⏱ <span id="time">30</span>s</div>
+  <div>👤 Turn: <span id="player">Player 1</span></div>
+
+  <input id="num" type="number" placeholder="Enter number">
+
+  <button onclick="guess()">🚀 Guess</button>
+  <button onclick="restart()">🔁 Restart</button>
+
+  <div id="result"></div>
+  <div>🔥 High Score: <span id="high">0</span></div>
+</div>
+
+<!-- 🔊 Sounds -->
+<audio id="bg" src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" loop></audio>
+<audio id="win" src="https://www.soundjay.com/buttons/sounds/button-4.mp3"></audio>
+<audio id="lose" src="https://www.soundjay.com/buttons/sounds/button-10.mp3"></audio>
+
+<script>
+let secret = Math.floor(Math.random()*10)+1;
+let lives = 5;
+let score = 0;
+let player = 1;
+let time = 30;
+
+// 🎵 Start music
+document.getElementById("bg").volume = 0.2;
+document.body.onclick = () => document.getElementById("bg").play();
+
+// 📊 High Score
+let high = localStorage.getItem("high") || 0;
+document.getElementById("high").innerText = high;
+
+// ⏱ Timer
+let timer = setInterval(()=>{
+  time--;
+  document.getElementById("time").innerText = time;
+  if(time<=0) end("⏰ Time Up!");
+},1000);
+
+function guess(){
+  let val = Number(document.getElementById("num").value);
+  if(!val) return;
+
+  if(val === secret){
+    score += 10;
+    document.getElementById("score").innerText = score;
+    document.getElementById("result").innerText = "🎉 Correct!";
+    document.getElementById("win").play();
+
+    if(score > high){
+      localStorage.setItem("high", score);
+      document.getElementById("high").innerText = score;
+    }
+
+    setTimeout(newRound,1000);
+
+  } else {
+    lives--;
+    document.getElementById("lives").innerText = lives;
+    document.getElementById("lose").play();
+
+    document.getElementById("result").innerText =
+      val < secret ? "📉 Too low!" : "📈 Too high!";
+
+    // 👥 Switch Player
+    player = player === 1 ? 2 : 1;
+    document.getElementById("player").innerText = "Player " + player;
+
+    if(lives <= 0) end("💀 Game Over!");
+  }
+}
+
+function newRound(){
+  secret = Math.floor(Math.random()*10)+1;
+  document.getElementById("result").innerText = "";
+}
+
+function end(msg){
+  clearInterval(timer);
+  document.getElementById("result").innerText = msg;
+}
+
+// 🤖 AI Move (auto guess every 3 sec)
+setInterval(()=>{
+  if(lives > 0){
+    let aiGuess = Math.floor(Math.random()*10)+1;
+    console.log("AI guessed:", aiGuess);
+  }
+},3000);
+
+function restart(){
+  location.reload();
+}
+</script>
+
+</body>
+</html>
